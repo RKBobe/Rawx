@@ -1,0 +1,11 @@
+{
+    "name": "rawx-project",
+    "private": true,
+    "workspaces": [
+        "client",
+        "server"
+    ],
+    "dependencies": {
+        "phaser": "^3.90.0"
+    }
+}

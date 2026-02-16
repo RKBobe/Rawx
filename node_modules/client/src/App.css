@@ -1,0 +1,219 @@
+/* --- RESET & FULLSCREEN PARADIGM --- */
+:root {
+  --neon-green: #00ff00;
+  --dark-bg: #000000;
+  --panel-bg: rgba(0, 0, 0, 0.7);
+  --dev-red: #ff3b3b;
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent; /* Removes blue flash on touch */
+}
+
+body, html {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  background-color: var(--dark-bg);
+  color: white;
+  font-family: 'Courier New', Courier, monospace;
+  /* Prevent browser-level scrolling and bouncing */
+  overflow: hidden;
+  position: fixed; 
+  touch-action: none;
+}
+
+#root {
+  width: 100vw;
+  height: 100vh;
+}
+
+.App {
+  width: 100%;
+  height: 100%;
+  position: relative;
+}
+
+/* --- PHASER ENGINE LAYER --- */
+#phaser-container {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 1; /* Lowest layer */
+  background: #111;
+}
+
+/* --- HUD OVERLAY LAYER --- */
+/* This layer handles the stats and exit buttons on top of the game */
+.game-hud {
+  position: fixed;
+  top: env(safe-area-inset-top, 10px); /* Respects iPhone notches */
+  left: 10px;
+  right: 10px;
+  z-index: 100;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  pointer-events: none; /* Allows thumb to pass through HUD to game engine */
+}
+
+.hud-stats {
+  background: var(--panel-bg);
+  padding: 8px 12px;
+  border-left: 3px solid var(--neon-green);
+  font-size: 0.75rem;
+  pointer-events: auto; /* Buttons/Stats remain interactive */
+  backdrop-filter: blur(4px);
+}
+
+.btn-exit-hud {
+  background: var(--panel-bg);
+  color: white;
+  border: 1px solid #444;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  pointer-events: auto;
+  font-size: 1.2rem;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  backdrop-filter: blur(4px);
+}
+
+/* --- MENU SCREENS (Lobby, Kitchen, Stash) --- */
+/* These use the full screen when not in 'Street' mode */
+.view-container {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: var(--dark-bg);
+  padding: 20px;
+  padding-top: calc(env(safe-area-inset-top) + 20px);
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+}
+
+/* --- REUSABLE GAME BUTTONS --- */
+.btn-main {
+  width: 100%;
+  padding: 18px;
+  margin-bottom: 12px;
+  background: #222;
+  border: 1px solid #444;
+  color: white;
+  border-radius: 8px;
+  font-weight: bold;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.btn-main:active {
+  background: #333;
+  transform: scale(0.98);
+}
+
+.btn-main.debug {
+  border: 1px dashed var(--dev-red);
+  color: var(--dev-red);
+  background: rgba(255, 0, 0, 0.05);
+  margin-top: 10px;
+}
+
+.inventory-card {
+  background: #111;
+  padding: 15px;
+  border-radius: 10px;
+  border: 1px solid #222;
+  margin-bottom: 20px;
+}
+
+.stat {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 10px;
+  font-size: 0.85rem;
+}
+
+.stat.highlight {
+  color: var(--neon-green);
+}
+
+/* --- UTILITIES --- */
+.loading-screen {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: #000;
+  color: var(--neon-green);
+  z-index: 999;
+  letter-spacing: 5px;
+}
+/* App.css additions */
+
+.btn-exit-hud {
+  position: relative;
+  z-index: 1000;
+  background: var(--panel-bg);
+  border: 1px solid #444;
+  color: #fff;
+  width: 44px; /* Slightly larger for easier thumb tap */
+  height: 44px;
+  border-radius: 50%;
+  font-size: 1.2rem;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  cursor: pointer;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+}
+
+.view-title {
+  color: var(--neon-green);
+  font-size: 0.9rem;
+  letter-spacing: 2px;
+  margin: 0;
+  align-self: center;
+}
+/* --- SYKODIC VISUAL EFFECTS --- */
+
+/* The main container pulse */
+.sykodic-active {
+  animation: sykodic-vibe 0.2s infinite;
+  filter: sepia(0.5) saturate(2) hue-rotate(-50deg);
+}
+
+/* Red pulse for the HUD elements */
+.sykodic {
+  animation: pulse-red-glow 0.5s infinite alternate;
+  border-left: 4px solid #ff0000 !important;
+}
+
+@keyframes sykodic-vibe {
+  0% { transform: translate(1px, 1px) rotate(0deg); }
+  25% { transform: translate(-1px, -2px) rotate(-1deg); }
+  50% { transform: translate(-3px, 0px) rotate(1deg); }
+  75% { transform: translate(3px, 2px) rotate(0deg); }
+  100% { transform: translate(1px, -1px) rotate(-1deg); }
+}
+
+@keyframes pulse-red-glow {
+  from {
+    box-shadow: 0 0 5px #ff0000, inset 0 0 5px #ff0000;
+    opacity: 0.8;
+  }
+  to {
+    box-shadow: 0 0 20px #ff0000, inset 0 0 10px #ff0000;
+    opacity: 1;
+  }
+}
